@@ -14,8 +14,8 @@ inputs:
   project-directory:
     description: Project directory
     default: .
-  frozen:
-    description: Require the committed uv lock for an optional pre-build
+  locked:
+    description: Fail when uv.lock is missing or out of date, and keep later uv commands from relocking
     default: "true"
   run-prebuild:
     description: Run optional Invoke pre-build tasks before packaging
@@ -49,10 +49,10 @@ runs:
     - name: Validate optional pre-build inputs
       shell: bash
       env:
-        FROZEN: ${{ inputs.frozen }}
+        LOCKED: ${{ inputs.locked }}
         RUN_PREBUILD: ${{ inputs.run-prebuild }}
       run: |
-        case "$FROZEN" in true|false) ;; *) echo "::error::frozen must be true or false"; exit 1 ;; esac
+        case "$LOCKED" in true|false) ;; *) echo "::error::locked must be true or false"; exit 1 ;; esac
         case "$RUN_PREBUILD" in true|false) ;; *) echo "::error::run-prebuild must be true or false"; exit 1 ;; esac
     - uses: astral-sh/setup-uv@ae62891fec2bb8e7d6c99fc78c9fec3a63790f8d # v10.0.0
       if: inputs.run-prebuild == 'true'
@@ -62,11 +62,11 @@ runs:
       env:
         DEPENDENCY_GROUPS: ${{ inputs.dependency-groups }}
         EXTRAS: ${{ inputs.extras }}
-        FROZEN: ${{ inputs.frozen }}
+        LOCKED: ${{ inputs.locked }}
         PROJECT_DIRECTORY: ${{ inputs.project-directory }}
       run: |
         args=(sync --project "$PROJECT_DIRECTORY")
-        [[ "$FROZEN" == "true" ]] && args+=(--frozen)
+        [[ "$LOCKED" == "true" ]] && args+=(--locked)
         IFS=',' read -r -a groups <<< "$DEPENDENCY_GROUPS"
         for group in "${groups[@]}"; do
           group="${group#${group%%[![:space:]]*}}"
@@ -80,6 +80,10 @@ runs:
           [[ -z "$extra" ]] || args+=(--extra "$extra")
         done
         uv "${args[@]}"
+        if [[ "$LOCKED" == "true" ]]; then
+          # Later uv run steps in this job would otherwise relock a stale lock file.
+          echo "UV_LOCKED=1" >> "$GITHUB_ENV"
+        fi
     - name: Run optional pre-build
       if: inputs.run-prebuild == 'true'
       shell: bash

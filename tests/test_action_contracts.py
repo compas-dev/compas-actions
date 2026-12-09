@@ -9,14 +9,14 @@ FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 class ActionContractTest(unittest.TestCase):
     def test_ci_action_supports_locked_uv_and_legacy_invoke(self):
         content = (ROOT / "ci" / "action.yml").read_text(encoding="utf-8")
-        self.assertIn("--frozen", content)
+        self.assertIn("--locked", content)
         self.assertIn("uv run --project", content)
         self.assertIn("invoke-tasks", content)
         self.assertIn("env_win.yml", content)
         self.assertIn("env_osx.yml", content)
         self.assertIn("env_linux.yml", content)
         self.assertIn("management-tool must be uv or conda", content)
-        self.assertIn("frozen must be true or false", content)
+        self.assertIn("locked must be true or false", content)
 
     def test_invoke_is_optional_and_uv_scoped(self):
         for relative in [
@@ -41,7 +41,20 @@ class ActionContractTest(unittest.TestCase):
         content = (ROOT / "setup-python" / "action.yml").read_text(encoding="utf-8")
         self.assertIn('default: "true"', content)
         self.assertIn("uv.lock not found", content)
-        self.assertIn("args+=(--frozen)", content)
+        self.assertIn("args+=(--locked)", content)
+
+    def test_locked_sync_keeps_later_uv_commands_locked(self):
+        for relative in [
+            "ci/action.yml",
+            "docs/action.yml",
+            "prepare-release/action.yml",
+            "release-assets/action.yml",
+            "setup-python/action.yml",
+        ]:
+            content = (ROOT / relative).read_text(encoding="utf-8")
+            self.assertIn("--locked", content, relative)
+            self.assertNotIn("--frozen", content, relative)
+            self.assertIn('echo "UV_LOCKED=1" >> "$GITHUB_ENV"', content, relative)
 
     def test_uv_list_inputs_are_trimmed_consistently(self):
         for relative in [
@@ -54,10 +67,10 @@ class ActionContractTest(unittest.TestCase):
             self.assertIn('group="${group#${group%%[![:space:]]*}}"', content, relative)
             self.assertIn('extra="${extra#${extra%%[![:space:]]*}}"', content, relative)
 
-    def test_optional_prebuilds_validate_frozen(self):
+    def test_optional_prebuilds_validate_locked(self):
         for relative in ["prepare-release/action.yml", "release-assets/action.yml"]:
             content = (ROOT / relative).read_text(encoding="utf-8")
-            self.assertIn("frozen must be true or false", content, relative)
+            self.assertIn("locked must be true or false", content, relative)
 
     def test_docs_config_is_relative_to_project_directory(self):
         content = (ROOT / "docs" / "action.yml").read_text(encoding="utf-8")

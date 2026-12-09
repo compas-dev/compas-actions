@@ -15,7 +15,7 @@ does, when additional system or native steps are part of the contract.
 | Action | Responsibility |
 | --- | --- |
 | `ci` | Set up one caller-owned matrix job and optionally run existing Invoke tasks |
-| `setup-python` | Run frozen `uv sync` or provision an explicit Conda environment |
+| `setup-python` | Run locked `uv sync` or provision an explicit Conda environment |
 | `docs` | Build strict MkDocs or Zensical documentation or deploy it with Mike |
 | `package` | Build or verify distributions, inspect wheels, install them, and smoke-test imports |
 | `prepare-release` | Build, verify, and upload one pure-Python distribution set |

@@ -17,8 +17,8 @@ inputs:
   project-directory:
     description: Directory containing pyproject.toml and uv.lock
     default: .
-  frozen:
-    description: Require the committed uv lock file to be current
+  locked:
+    description: Fail when uv.lock is missing or out of date, and keep later uv commands from relocking
     default: "true"
   conda-environment:
     description: Name of the Conda environment
@@ -33,11 +33,11 @@ runs:
     - name: Validate inputs
       shell: bash
       env:
-        FROZEN: ${{ inputs.frozen }}
+        LOCKED: ${{ inputs.locked }}
         MANAGEMENT_TOOL: ${{ inputs.management-tool }}
       run: |
         case "$MANAGEMENT_TOOL" in uv|conda) ;; *) echo "::error::management-tool must be uv or conda"; exit 1 ;; esac
-        case "$FROZEN" in true|false) ;; *) echo "::error::frozen must be true or false"; exit 1 ;; esac
+        case "$LOCKED" in true|false) ;; *) echo "::error::locked must be true or false"; exit 1 ;; esac
 
     - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
       if: inputs.management-tool == 'uv'
@@ -51,19 +51,19 @@ runs:
       env:
         DEPENDENCY_GROUPS: ${{ inputs.dependency-groups }}
         EXTRAS: ${{ inputs.extras }}
-        FROZEN: ${{ inputs.frozen }}
+        LOCKED: ${{ inputs.locked }}
         PROJECT_DIRECTORY: ${{ inputs.project-directory }}
       run: |
         if [[ ! -f "$PROJECT_DIRECTORY/pyproject.toml" ]]; then
           echo "::error::pyproject.toml not found in $PROJECT_DIRECTORY"
           exit 1
         fi
-        if [[ "$FROZEN" == "true" && ! -f "$PROJECT_DIRECTORY/uv.lock" ]]; then
+        if [[ "$LOCKED" == "true" && ! -f "$PROJECT_DIRECTORY/uv.lock" ]]; then
           echo "::error::uv.lock not found in $PROJECT_DIRECTORY"
           exit 1
         fi
         args=(sync --project "$PROJECT_DIRECTORY")
-        [[ "$FROZEN" == "true" ]] && args+=(--frozen)
+        [[ "$LOCKED" == "true" ]] && args+=(--locked)
         IFS=',' read -r -a groups <<< "$DEPENDENCY_GROUPS"
         for group in "${groups[@]}"; do
           group="${group#${group%%[![:space:]]*}}"
@@ -77,6 +77,10 @@ runs:
           [[ -n "$extra" ]] && args+=(--extra "$extra")
         done
         uv "${args[@]}"
+        if [[ "$LOCKED" == "true" ]]; then
+          # Later uv run steps in this job would otherwise relock a stale lock file.
+          echo "UV_LOCKED=1" >> "$GITHUB_ENV"
+        fi
 
     - uses: conda-incubator/setup-miniconda@8ee1f361103df19b6f8c8655fd3967a8ecb162d5 # v4.0.1
       if: inputs.management-tool == 'conda'

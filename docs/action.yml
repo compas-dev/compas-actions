@@ -93,7 +93,7 @@ runs:
           echo "::error::uv.lock not found in $PROJECT_DIRECTORY"
           exit 1
         fi
-        args=(sync --frozen --project "$PROJECT_DIRECTORY")
+        args=(sync --locked --project "$PROJECT_DIRECTORY")
         IFS=',' read -r -a groups <<< "$DEPENDENCY_GROUPS"
         for group in "${groups[@]}"; do
           group="${group#${group%%[![:space:]]*}}"
@@ -107,6 +107,8 @@ runs:
           [[ -n "$extra" ]] && args+=(--extra "$extra")
         done
         uv "${args[@]}"
+        # Later uv run steps in this job would otherwise relock a stale lock file.
+        echo "UV_LOCKED=1" >> "$GITHUB_ENV"
     - name: Prepare documentation sources
       if: inputs.pre-build-tasks != ''
       shell: bash
