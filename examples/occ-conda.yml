@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: false
       # Conda and PythonOCC provisioning remain explicit in the repository.
-      - uses: conda-incubator/setup-miniconda@0000000000000000000000000000000000000000 # Pin a reviewed commit.
+      - uses: conda-incubator/setup-miniconda@v2 # Pin a reviewed commit.
         with:
           python-version: ${{ matrix.python }}
           environment-file: environment.yml
@@ -28,7 +28,7 @@ jobs:
       - run: python -c "import OCC.Core.BRep"
         shell: bash -el {0}
       # Reuse the caller-prepared Conda environment without running uv sync.
-      - uses: compas-dev/compas-actions/docs@0000000000000000000000000000000000000000
+      - uses: compas-dev/compas-actions/docs@v2
         with:
           setup-project: false
           prepared-conda-environment: compas

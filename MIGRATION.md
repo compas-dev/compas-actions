@@ -27,7 +27,7 @@ jobs:
         python: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: compas-dev/compas-actions/setup-python@<immutable-v2-commit>
+      - uses: compas-dev/compas-actions/setup-python@v2
         with:
           python-version: ${{ matrix.python }}
           dependency-groups: dev
@@ -53,7 +53,7 @@ the pull request diff directly and supports the same skip-label policy without
 requiring a GitHub token or a legacy Node action:
 
 ```yaml
-- uses: compas-dev/compas-actions/pr-checks@<immutable-v2-commit>
+- uses: compas-dev/compas-actions/pr-checks@v2
   with:
     changelog-path: CHANGELOG.md
     skip-label: no changelog
@@ -107,7 +107,7 @@ docs = [
 ```
 
 ```yaml
-- uses: compas-dev/compas-actions/docs@<immutable-v2-commit>
+- uses: compas-dev/compas-actions/docs@v2
   with:
     generator: zensical
 ```
@@ -122,11 +122,9 @@ Grasshopper assembly itself.
 
 ## Versioning and rollout
 
-Use a full reviewed commit SHA during testing and after release. Once the
-interfaces settle:
+Pin `@v2`. The release workflow creates `v2.0.0`, then moves `v2` to each later
+v2 release, so callers pick up fixes without changing their workflows. `@v1`
+stays on the last v1 release.
 
-1. create `v2.0.0`;
-2. create a readable `v2` release tag for discovery;
-3. keep the immutable release commit in calling workflows with a `# v2.x.y` comment;
-4. migrate a small pure-Python package first, then a package with pre-build
-   assets, MkDocs, Conda, and finally Rhino components.
+Migrate a small pure-Python package first, then a package with pre-build
+assets, MkDocs, Conda, and finally Rhino components.

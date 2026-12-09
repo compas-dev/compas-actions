@@ -11,14 +11,14 @@ jobs:
       is-release: ${{ steps.release.outputs.is-release }}
       tag: ${{ steps.release.outputs.tag }}
     steps:
-      - uses: compas-dev/compas-actions/release-check@0000000000000000000000000000000000000000
+      - uses: compas-dev/compas-actions/release-check@v2
         id: release
   prepare:
     needs: release-change
     if: needs.release-change.outputs.is-release == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: compas-dev/compas-actions/prepare-release@0000000000000000000000000000000000000000
+      - uses: compas-dev/compas-actions/prepare-release@v2
         with:
           import-modules: your_package
   publish:
@@ -36,7 +36,7 @@ jobs:
         with:
           name: python-package-distributions
           path: dist
-      - uses: pypa/gh-action-pypi-publish@0000000000000000000000000000000000000000 # Pin a reviewed commit.
+      - uses: pypa/gh-action-pypi-publish@v2 # Pin a reviewed commit.
   github-release:
     needs: [release-change, publish]
     if: needs.release-change.outputs.is-release == 'true'
@@ -44,7 +44,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: compas-dev/compas-actions/github-release@0000000000000000000000000000000000000000
+      - uses: compas-dev/compas-actions/github-release@v2
         with:
           github-token: ${{ github.token }}
           tag-name: ${{ needs.release-change.outputs.tag }}

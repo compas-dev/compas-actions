@@ -31,7 +31,7 @@ The preferred v2 CI job keeps direct commands visible and locally reproducible:
 ```yaml
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  - uses: compas-dev/compas-actions/setup-python@<immutable-v2-commit>
+  - uses: compas-dev/compas-actions/setup-python@v2
     with:
       python-version: ${{ matrix.python }}
       dependency-groups: dev
@@ -46,9 +46,8 @@ Repositories with established Invoke tasks can migrate incrementally with the
 `release-assets`. Under uv, these always execute as `uv run invoke ...`; direct
 commands remain the default in new examples.
 
-Existing v1 consumers remain reproducible by pinning the v1 commit. V2
-consumers must pin a reviewed full commit SHA with a readable version comment;
-moving major tags are not an accepted security boundary.
+Consumers pin the major tag, `@v2`, which the release workflow moves to every
+v2 release. Existing v1 consumers keep working on `@v1`, which no longer moves.
 
 ## Profiles
 
@@ -84,9 +83,10 @@ perform structural checks on non-host wheels.
 
 ## Security
 
-Every external action used inside this repository is pinned to a reviewed full
-commit SHA. Action updates should arrive through reviewed dependency pull
-requests. Deploying documentation, publishing packages, moving tags, and
+Every third-party action used inside this repository is pinned to a reviewed
+full commit SHA, and updates arrive through reviewed dependency pull requests.
+Consumers pin these actions by major tag, so fixes reach them without a pin
+bump. Deploying documentation, publishing packages, moving tags, and
 changing repository settings remain explicit maintainer operations.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the boundary and

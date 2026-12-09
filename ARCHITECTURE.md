@@ -32,15 +32,15 @@ depend on shell activation and behaves consistently across runner platforms.
 Every public automation is a composite action in a named directory:
 
 ```text
-compas-actions/setup-python@<immutable-v2-commit>
-compas-actions/ci@<immutable-v2-commit>
-compas-actions/prepare-release@<immutable-v2-commit>
-compas-actions/release-assets@<immutable-v2-commit>
-compas-actions/github-release@<immutable-v2-commit>
-compas-actions/docs@<immutable-v2-commit>
-compas-actions/pr-checks@<immutable-v2-commit>
-compas-actions/release-pr@<immutable-v2-commit>
-compas-actions/release-check@<immutable-v2-commit>
+compas-actions/setup-python@v2
+compas-actions/ci@v2
+compas-actions/prepare-release@v2
+compas-actions/release-assets@v2
+compas-actions/github-release@v2
+compas-actions/docs@v2
+compas-actions/pr-checks@v2
+compas-actions/release-pr@v2
+compas-actions/release-check@v2
 ```
 
 Callers define job structure. In particular, callers own `runs-on`, matrix
@@ -74,8 +74,9 @@ policy and must remain caller-owned.
 ## Versioning
 
 All actions share one repository version. Breaking changes require a new major
-version. Consumers pin a reviewed immutable commit and add a readable version
-comment. Release tags aid discovery but are not the execution trust boundary.
+version. Every release gets an immutable `vX.Y.Z` tag and moves the `vX` major
+tag, which consumers pin. Third-party actions inside this repository stay pinned
+to full commit SHAs.
 
 ## Modern-only boundary
 

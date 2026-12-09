@@ -13,11 +13,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: compas-dev/compas-actions/setup-python@0000000000000000000000000000000000000000
+      - uses: compas-dev/compas-actions/setup-python@v2
         with:
           python-version: "3.12"
           dependency-groups: dev
-      - uses: compas-dev/compas-actions/ghpython-components@0000000000000000000000000000000000000000
+      - uses: compas-dev/compas-actions/ghpython-components@v2
         with:
           source: src/compas_ghpython/components
           target: dist/ghuser
