@@ -74,7 +74,9 @@ class ActionContractTest(unittest.TestCase):
         self.assertIn("python -m invoke", content)
         self.assertIn("python -m mkdocs", content)
         self.assertNotIn("python -m mike", content)
-        self.assertIn("-- mike --config-file", content)
+        self.assertIn('deploy --config-file "$config_path"', content)
+        self.assertIn('set-default --config-file "$config_path"', content)
+        self.assertNotIn("mike --config-file", content)
 
 
 if __name__ == "__main__":

@@ -157,23 +157,23 @@ runs:
         config_path="$CONFIG_FILE"
         [[ "$config_path" = /* ]] || config_path="$PROJECT_DIRECTORY/$config_path"
         if [[ "$SETUP_PROJECT" == "true" ]]; then
-          mike=(uv run --project "$PROJECT_DIRECTORY" mike --config-file "$config_path")
+          mike=(uv run --project "$PROJECT_DIRECTORY" mike)
         else
-          mike=(bash "$GITHUB_ACTION_PATH/run-in-environment.sh" "$PREPARED_CONDA_ENVIRONMENT" -- mike --config-file "$config_path")
+          mike=(bash "$GITHUB_ACTION_PATH/run-in-environment.sh" "$PREPARED_CONDA_ENVIRONMENT" -- mike)
         fi
         if [[ -n "$VERSION" ]]; then
           if [[ "$GITHUB_REF_TYPE" != "tag" && "$GITHUB_REF" != "refs/heads/main" ]]; then
             echo "::error::Versioned deployment is restricted to main and tags"
             exit 1
           fi
-          "${mike[@]}" deploy --push --update-aliases "$VERSION" "$ALIAS"
+          "${mike[@]}" deploy --config-file "$config_path" --push --update-aliases "$VERSION" "$ALIAS"
         elif [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
           version="${GITHUB_REF_NAME#v}"
-          "${mike[@]}" deploy --push --update-aliases "$version" "$ALIAS"
+          "${mike[@]}" deploy --config-file "$config_path" --push --update-aliases "$version" "$ALIAS"
         elif [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
-          "${mike[@]}" deploy --push "$ALIAS"
+          "${mike[@]}" deploy --config-file "$config_path" --push "$ALIAS"
         else
           echo "::error::Deployment is restricted to main and tags"
           exit 1
         fi
-        "${mike[@]}" set-default --push "$ALIAS"
+        "${mike[@]}" set-default --config-file "$config_path" --push "$ALIAS"
