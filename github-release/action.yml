@@ -32,7 +32,7 @@ inputs:
       produced by more than one job. Takes precedence over release-assets-artifact-name.
     default: ""
   distribution-patterns:
-    description: Comma-separated globs required from the downloaded distribution artifact
+    description: Comma-separated globs of which the downloaded distribution artifact must match at least one
     default: "*.whl,*.tar.gz"
   generate-release-notes:
     description: Ask GitHub to generate release notes instead of reading the changelog
@@ -109,16 +109,21 @@ runs:
           exit 1
         fi
         if [[ -n "$DISTRIBUTION_ARTIFACT" ]]; then
+          # A release may ship only wheels or only an sdist, so one matching file is enough.
+          found=false
           IFS=',' read -r -a patterns <<< "$DISTRIBUTION_PATTERNS"
           for pattern in "${patterns[@]}"; do
             pattern="${pattern#${pattern%%[![:space:]]*}}"
             pattern="${pattern%${pattern##*[![:space:]]}}"
             [[ -n "$pattern" ]] || continue
-            if ! find release-assets -type f -name "$pattern" -size +0c -print -quit | grep -q .; then
-              echo "::error::Downloaded distributions do not contain a nonempty $pattern file"
-              exit 1
+            if find release-assets -type f -name "$pattern" -size +0c -print -quit | grep -q .; then
+              found=true
             fi
           done
+          if [[ "$found" != "true" ]]; then
+            echo "::error::Downloaded distributions contain no nonempty file matching $DISTRIBUTION_PATTERNS"
+            exit 1
+          fi
         fi
 
     - name: Read changelog entry
