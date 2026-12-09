@@ -89,8 +89,28 @@ workflow and environment names exactly match the caller.
 ## Documentation
 
 `compas-actions.docs` and `compas-actions.docversions` are replaced by the
-`docs` action. Sphinx sites must migrate to MkDocs before using the new
-repository.
+`docs` action. Sphinx sites must migrate to MkDocs or Zensical before using the
+new repository.
+
+The action builds with MkDocs by default. Set `generator: zensical` to build
+with Zensical instead; it reads an existing `mkdocs.yml` or a `zensical.toml`
+passed as `config-file`. Deployment runs whichever `mike` the documentation
+environment provides, so a Zensical site locks the Zensical fork of Mike. The
+fork is not on PyPI; keep it in a dependency group, never in a package extra:
+
+```toml
+[dependency-groups]
+docs = [
+    "zensical",
+    "mike @ git+https://github.com/squidfunk/mike.git@2.2.0+zensical-0.1.0",
+]
+```
+
+```yaml
+- uses: compas-dev/compas-actions/docs@<immutable-v2-commit>
+  with:
+    generator: zensical
+```
 
 ## Grasshopper components
 

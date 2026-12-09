@@ -1,5 +1,5 @@
 name: Build or deploy documentation
-description: Build MkDocs strictly or deploy with Mike, optionally synchronizing a locked project
+description: Build MkDocs or Zensical strictly or deploy with Mike, optionally synchronizing a locked project
 
 inputs:
   python-version:
@@ -11,8 +11,11 @@ inputs:
   prepared-conda-environment:
     description: Conda environment name to use when setup-project is false; empty uses the current environment
     default: ""
+  generator:
+    description: Site generator, mkdocs or zensical; deployment uses the mike the environment provides
+    default: mkdocs
   dependency-groups:
-    description: Comma-separated dependency groups containing MkDocs and Mike
+    description: Comma-separated dependency groups containing the generator and Mike
     default: docs
   extras:
     description: Comma-separated project extras required by documentation
@@ -21,10 +24,10 @@ inputs:
     description: Directory containing pyproject.toml and uv.lock
     default: .
   config-file:
-    description: MkDocs configuration file, relative to project-directory unless absolute
+    description: mkdocs.yml or zensical.toml, relative to project-directory unless absolute
     default: mkdocs.yml
   strict:
-    description: Fail the MkDocs build on warnings
+    description: Fail the build on warnings
     default: "true"
   deploy:
     description: Deploy with Mike instead of only building
@@ -39,7 +42,7 @@ inputs:
     description: Explicit documentation version for a release merged to main
     default: ""
   pre-build-tasks:
-    description: Optional space-separated Invoke tasks run before MkDocs
+    description: Optional space-separated Invoke tasks run before the build
     default: ""
 
 runs:
@@ -58,9 +61,14 @@ runs:
     - name: Validate inputs
       shell: bash
       env:
+        GENERATOR: ${{ inputs.generator }}
         PREPARED_CONDA_ENVIRONMENT: ${{ inputs.prepared-conda-environment }}
         SETUP_PROJECT: ${{ inputs.setup-project }}
       run: |
+        if [[ "$GENERATOR" != "mkdocs" && "$GENERATOR" != "zensical" ]]; then
+          echo "::error::generator must be mkdocs or zensical"
+          exit 1
+        fi
         if [[ "$SETUP_PROJECT" != "true" && "$SETUP_PROJECT" != "false" ]]; then
           echo "::error::setup-project must be true or false"
           exit 1
@@ -118,6 +126,7 @@ runs:
       shell: bash
       env:
         CONFIG_FILE: ${{ inputs.config-file }}
+        GENERATOR: ${{ inputs.generator }}
         PREPARED_CONDA_ENVIRONMENT: ${{ inputs.prepared-conda-environment }}
         PROJECT_DIRECTORY: ${{ inputs.project-directory }}
         SETUP_PROJECT: ${{ inputs.setup-project }}
@@ -126,9 +135,9 @@ runs:
         config_path="$CONFIG_FILE"
         [[ "$config_path" = /* ]] || config_path="$PROJECT_DIRECTORY/$config_path"
         if [[ "$SETUP_PROJECT" == "true" ]]; then
-          uv run --project "$PROJECT_DIRECTORY" mkdocs build --config-file "$config_path" $STRICT_FLAG
+          uv run --project "$PROJECT_DIRECTORY" "$GENERATOR" build --config-file "$config_path" $STRICT_FLAG
         else
-          bash "$GITHUB_ACTION_PATH/run-in-environment.sh" "$PREPARED_CONDA_ENVIRONMENT" -- python -m mkdocs build --config-file "$config_path" $STRICT_FLAG
+          bash "$GITHUB_ACTION_PATH/run-in-environment.sh" "$PREPARED_CONDA_ENVIRONMENT" -- python -m "$GENERATOR" build --config-file "$config_path" $STRICT_FLAG
         fi
     - name: Configure Git
       if: inputs.deploy == 'true'
