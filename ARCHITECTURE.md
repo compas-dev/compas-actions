@@ -21,8 +21,8 @@ compatibility and convenience path. This does not move native policy into the
 actions: new hybrid/native workflows keep their environment files, matrices,
 system packages, compilers, and build commands visible in caller YAML.
 The `docs` action normally provisions a locked uv project, but callers that
-already prepared such an environment can set `setup-project: false`; MkDocs,
-Mike, and optional Invoke tasks then run through the current Python environment.
+already prepared such an environment can set `setup-project: false`; the site
+generator, Mike, and optional Invoke tasks then run through the current Python environment.
 When the caller prepared a named Conda environment, it also sets
 `prepared-conda-environment`; commands run through `conda run`, which does not
 depend on shell activation and behaves consistently across runner platforms.
@@ -81,5 +81,5 @@ comment. Release tags aid discovery but are not the execution trust boundary.
 
 The second major version targets supported GitHub-hosted runners, current action
 runtimes, locked uv projects, optional bounded Conda setup, caller-owned native provisioning, PyPI Trusted Publishing,
-MkDocs/Mike, and Rhino 8 CPython. It contains no compatibility wrapper,
+MkDocs or Zensical with Mike, and Rhino 8 CPython. It contains no compatibility wrapper,
 IronPython implementation, Sphinx implementation, or API-token publisher.

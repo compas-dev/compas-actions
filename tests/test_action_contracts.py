@@ -72,11 +72,17 @@ class ActionContractTest(unittest.TestCase):
         )
         self.assertIn("if: inputs.setup-project == 'true'", content)
         self.assertIn("python -m invoke", content)
-        self.assertIn("python -m mkdocs", content)
+        self.assertIn('python -m "$GENERATOR" build', content)
         self.assertNotIn("python -m mike", content)
         self.assertIn('deploy --config-file "$config_path"', content)
         self.assertIn('set-default --config-file "$config_path"', content)
         self.assertNotIn("mike --config-file", content)
+
+    def test_docs_builds_with_a_validated_generator(self):
+        content = (ROOT / "docs" / "action.yml").read_text(encoding="utf-8")
+        self.assertIn("generator must be mkdocs or zensical", content)
+        self.assertIn('uv run --project "$PROJECT_DIRECTORY" "$GENERATOR" build', content)
+        self.assertNotIn("mkdocs build", content)
 
 
 if __name__ == "__main__":
