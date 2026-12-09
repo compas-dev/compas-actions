@@ -15,5 +15,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           dependency-groups: dev
-          extras: ""
           invoke-tasks: lint test

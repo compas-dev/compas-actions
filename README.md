@@ -35,7 +35,6 @@ steps:
     with:
       python-version: ${{ matrix.python }}
       dependency-groups: dev
-      extras: ""
   - run: uv run ruff check .
   - run: uv run ruff format --check .
   - run: uv run pyright

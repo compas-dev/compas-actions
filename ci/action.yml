@@ -13,7 +13,7 @@ inputs:
     default: ""
   extras:
     description: Comma-separated uv project extras
-    default: dev
+    default: ""
   project-directory:
     description: Project directory
     default: .

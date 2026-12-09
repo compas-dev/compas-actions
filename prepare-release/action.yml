@@ -10,7 +10,7 @@ inputs:
     default: ""
   extras:
     description: Comma-separated uv extras needed by an optional pre-build
-    default: dev
+    default: ""
   project-directory:
     description: Project directory
     default: .

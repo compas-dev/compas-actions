@@ -13,7 +13,7 @@ inputs:
     default: ""
   extras:
     description: Comma-separated uv extras needed by optional Invoke tasks
-    default: dev
+    default: ""
   project-directory:
     description: Project directory
     default: .

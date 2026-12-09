@@ -13,7 +13,7 @@ inputs:
     default: ""
   extras:
     description: Comma-separated uv project extras to synchronize
-    default: dev
+    default: ""
   project-directory:
     description: Directory containing pyproject.toml and uv.lock
     default: .
